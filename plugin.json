@@ -1,0 +1,23 @@
+{
+  "name": "vwx-mcp-server",
+  "version": "0.1.0",
+  "description": "Vectorworks 2026 MCP server workflow with file-IPC pump and non-modal Bridge Start command.",
+  "author": {
+    "name": "Randolfo Neto / Codex"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "VWX MCP Server",
+    "shortDescription": "Control Vectorworks 2026 from Codex without the modal TCP bridge window.",
+    "longDescription": "Packages the Vectorworks MCP server, file-IPC pump, Bridge Start menu command, launcher, and workflow notes developed during the Vectorworks apartment modeling tests.",
+    "developerName": "Randolfo Neto / Codex",
+    "category": "Productivity",
+    "capabilities": [
+      "mcp",
+      "vectorworks",
+      "file-ipc"
+    ],
+    "defaultPrompt": "Use the VWX MCP Server workflow to control Vectorworks 2026 via file-IPC and the VWX Bridge Start command."
+  },
+  "mcpServers": "./.mcp.json"
+}
