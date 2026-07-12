@@ -8,6 +8,7 @@ This plugin captures the workflow developed locally:
 - No modal TCP bridge window required for day-to-day use.
 - Vectorworks menu command `VWX Bridge Start` drains MCP jobs through `vwx_pump.py`.
 - `Ctrl+Shift+B` can be used as the automatic trigger.
+- Automatic triggering retries when Windows does not transfer focus to Vectorworks in time.
 - Legacy TCP bridge is included only as a fallback.
 
 ## Contents
@@ -41,6 +42,11 @@ Then in Vectorworks:
 ## Working Notes
 
 The file-IPC workflow is stable for single execution jobs and avoids locking the Vectorworks UI.
+
+The Windows trigger waits for Vectorworks to own the foreground window and retries
+unclaimed jobs at increasing intervals. The Vectorworks command dispatcher also
+uses the six-parameter VW 2026 `SetView` signature for named 3D views, avoiding
+the `yAngle`/`zAngle` callback error produced by the legacy integer form.
 
 Known modeling limits from testing:
 
