@@ -1,0 +1,10 @@
+{
+  "name": "vwx-mcp-server",
+  "displayName": "VWX MCP Server",
+  "version": "0.1.0",
+  "description": "Control Vectorworks 2026 from Claude Code via file-IPC and the VWX Bridge Start command, without the modal TCP bridge window.",
+  "author": {
+    "name": "Randolfo Neto"
+  },
+  "homepage": "https://github.com/randneto-lab/vwx-mpc-server-plugin"
+}
