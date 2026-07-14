@@ -67,6 +67,7 @@ VWX_TRANSPORT = os.environ.get(
     'VWX_TRANSPORT', 'file' if sys.platform == 'win32' else 'tcp').lower()
 VWX_AUTO_TRIGGER = os.environ.get('VWX_AUTO_TRIGGER', 'hotkey').lower()
 VWX_PUMP_HOTKEY = os.environ.get('VWX_PUMP_HOTKEY', '^+b')
+_trigger_lock = threading.Lock()
 
 def _plugin_dir():
     base = os.environ.get('VWX_PLUGIN_DIR')
@@ -140,16 +141,23 @@ class VwxFileTransport:
             "Select-Object -First 1; "
             "$ok = $false; "
             "if ($p) { $ok = $ws.AppActivate([int]$p.Id) }; "
-            "Start-Sleep -Milliseconds 180; "
+            "Start-Sleep -Milliseconds 400; "
             f"if ($ok) {{ $ws.SendKeys('{VWX_PUMP_HOTKEY}') }}"
         )
         try:
-            subprocess.Popen(
-                ['powershell', '-NoProfile', '-WindowStyle', 'Hidden',
-                 '-ExecutionPolicy', 'Bypass', '-Command', ps],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
+            # Serialize focus/SendKeys attempts in this server process and wait
+            # for PowerShell to finish.  The old fire-and-forget 180 ms trigger
+            # intermittently sent the accelerator before Vectorworks owned the
+            # foreground window, leaving mutation jobs unclaimed until timeout.
+            with _trigger_lock:
+                subprocess.run(
+                    ['powershell', '-NoProfile', '-WindowStyle', 'Hidden',
+                     '-ExecutionPolicy', 'Bypass', '-Command', ps],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=4,
+                    check=False,
+                )
         except Exception as e:
             logger.warning(f"could not trigger VW pump hotkey: {e}")
 
@@ -174,6 +182,12 @@ class VwxFileTransport:
             os.replace(tmp, jp)
         self._trigger_pump()
         deadline = time.monotonic() + VWX_SOCKET_TIMEOUT
+        # Focus changes can be rejected by Windows. Retry only while the job is
+        # still unclaimed; invoking an empty pump is harmless, but avoiding it
+        # prevents needless UI focus changes after Vectorworks has started work.
+        retry_delays = (2.0, 5.0, 10.0, 18.0, 30.0)
+        retry_index = 0
+        next_retry = time.monotonic() + retry_delays[0]
         while time.monotonic() < deadline:
             result = self._read_result(cid)
             if result is not None:
@@ -183,6 +197,15 @@ class VwxFileTransport:
                 logger.info(f"tool={command_type} cid={cid} ms={ms:.0f} "
                             f"status={status} transport=file")
                 return result
+            now = time.monotonic()
+            if (os.path.exists(jp) and retry_index < len(retry_delays)
+                    and now >= next_retry):
+                retry_index += 1
+                logger.info(f"tool={command_type} cid={cid} "
+                            f"retrigger={retry_index} transport=file")
+                self._trigger_pump()
+                if retry_index < len(retry_delays):
+                    next_retry = t0 + retry_delays[retry_index]
             time.sleep(0.03)
         # timed out: remove the job if the pump never claimed it
         try:

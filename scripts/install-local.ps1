@@ -17,6 +17,7 @@ Copy-Item -Force -LiteralPath (Join-Path $pluginRoot "scripts\mcp-server\require
 
 Copy-Item -Force -LiteralPath (Join-Path $pluginRoot "scripts\vwx-plugin\BridgeStart_MenuCommand.py") -Destination $vwPluginDir
 Copy-Item -Force -LiteralPath (Join-Path $pluginRoot "scripts\vwx-plugin\vwx_pump.py") -Destination $vwPluginDir
+Copy-Item -Force -LiteralPath (Join-Path $pluginRoot "scripts\vwx-plugin\commands.py") -Destination $vwPluginDir
 Copy-Item -Force -LiteralPath (Join-Path $pluginRoot "scripts\vwx-plugin\vwx_mcp_bridge_tcp_legacy.py") -Destination (Join-Path $vwPluginDir "vwx_mcp_bridge_tcp_legacy.py")
 
 Copy-Item -Force -LiteralPath (Join-Path $pluginRoot "scripts\bridge\vwx-mcp.bat") -Destination $bridgeDir
