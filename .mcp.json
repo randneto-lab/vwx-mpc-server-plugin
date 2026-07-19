@@ -1,8 +1,17 @@
 {
   "mcpServers": {
     "vwx-mcp": {
-      "type": "http",
-      "url": "http://127.0.0.1:8082/mcp"
+      "type": "stdio",
+      "command": "${USERPROFILE}\\.local\\share\\vwx-mcp\\.venv\\Scripts\\python.exe",
+      "args": [
+        "${USERPROFILE}\\.local\\share\\vwx-mcp\\vwx_mcp_server.py"
+      ],
+      "env": {
+        "DESKTOP_HOST": "127.0.0.1",
+        "VWX_MCP_PORT": "9878",
+        "MCP_TRANSPORT": "stdio",
+        "VWX_TOOLSET": "full"
+      }
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "vwx-mcp-server",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Vectorworks 2026 MCP server workflow with file-IPC pump and non-modal Bridge Start command.",
   "author": {
     "name": "Randolfo Neto / Codex"
