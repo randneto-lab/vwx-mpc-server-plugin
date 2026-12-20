@@ -1,6 +1,32 @@
 # VWX MCP Server
 
-Vectorworks 2026 MCP server package for Codex.
+Vectorworks MCP server package for Codex, with separate Windows setups for 2026 and 2027.
+
+## Vectorworks 2027
+
+The 2027 setup uses its own file queue and a `vectorworks2027` Codex
+connection over stdio, with no HTTP listener or console window. Open
+Vectorworks 2027 once, then run from the repository root:
+
+```powershell
+.\scripts\install-2027.ps1 -RegisterCodex
+```
+
+Python and the Codex CLI must be available on PATH. The installer reuses
+`commands.py` from a working 2026 bridge and copies `vs_index.json` if
+present. To use a different source, pass `-CommandsDirectory`. Use
+`-PythonExe` to select a Python executable. Existing destination scripts
+are backed up before replacement.
+
+Create or edit the Python menu command **VWX Bridge Start** in Plug-in Manager
+using the installed `BridgeStart_MenuCommand_2027.py` under
+`%APPDATA%\Nemetschek\Vectorworks\2027\Plug-ins\VWX-MCP`.
+Add the command to the workspace through the Workspace Editor. Start a fresh
+Codex session, request a read-only check of the active document, then run
+**VWX Bridge Start** while the request is pending. Automatic keystroke
+injection is disabled for this setup.
+
+## Vectorworks 2026 (legacy setup)
 
 This plugin captures the workflow developed locally:
 
